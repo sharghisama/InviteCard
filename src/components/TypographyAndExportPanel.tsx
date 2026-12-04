@@ -1,6 +1,8 @@
-import { AlignCenter, AlignLeft, AlignRight, RotateCcw } from 'lucide-react';
+import { useRef } from 'react';
+import { AlignCenter, AlignLeft, AlignRight, RotateCcw, Trash2, Upload } from 'lucide-react';
 import { COLOR_SWATCHES, FONT_OPTIONS, formatBytesFa, toPersianDigits } from '../data/presets';
 import {
+  CustomFontEntry,
   ExportFormat,
   ExportQuality,
   FontFamilyId,
@@ -13,6 +15,10 @@ interface TypographyAndExportPanelProps {
   style: TextStyleConfig;
   onChangeStyle: (patch: Partial<TextStyleConfig>) => void;
   onToggleMaxWidthPreview: (visible: boolean) => void;
+  customFonts: CustomFontEntry[];
+  onUploadFontFiles: (files: FileList) => Promise<void>;
+  onRemoveCustomFont: (id: string) => void;
+  fontUploadError: string | null;
   exportFormat: ExportFormat;
   onChangeExportFormat: (format: ExportFormat) => void;
   exportQuality: ExportQuality;
@@ -26,6 +32,10 @@ export function TypographyAndExportPanel({
   style,
   onChangeStyle,
   onToggleMaxWidthPreview,
+  customFonts,
+  onUploadFontFiles,
+  onRemoveCustomFont,
+  fontUploadError,
   exportFormat,
   onChangeExportFormat,
   exportQuality,
@@ -34,6 +44,7 @@ export function TypographyAndExportPanel({
   isExporting,
   onStartExport,
 }: TypographyAndExportPanelProps) {
+  const fontInputRef = useRef<HTMLInputElement>(null);
   const estimatedBytes = estimateExportSizeBytes(namesCount, exportFormat, exportQuality);
   const weightDisabled = style.fontFamily === 'Gulzar' || style.fontFamily === 'Lalezar';
 
@@ -62,23 +73,102 @@ export function TypographyAndExportPanel({
           </button>
         </div>
 
-        {/* Font family */}
+        {/* Font family + Custom font upload */}
         <div>
-          <label htmlFor="font-family-select" className="block text-xs font-medium text-slate-700 mb-1.5">
-            قلم (فونت)
-          </label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label htmlFor="font-family-select" className="text-xs font-medium text-slate-700">
+              قلم (فونت)
+            </label>
+            <button
+              type="button"
+              onClick={() => fontInputRef.current?.click()}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F4C5C] hover:text-[#0B3945] cursor-pointer whitespace-nowrap"
+            >
+              <Upload className="w-3 h-3" />
+              <span>آپلود فونت دلخواه</span>
+            </button>
+          </div>
+
+          <input
+            ref={fontInputRef}
+            type="file"
+            accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              if (e.target.files && e.target.files.length > 0) {
+                void onUploadFontFiles(e.target.files);
+              }
+              e.target.value = '';
+            }}
+          />
+
           <select
             id="font-family-select"
             value={style.fontFamily}
             onChange={(e) => onChangeStyle({ fontFamily: e.target.value as FontFamilyId })}
             className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-md text-slate-900 focus:outline-none focus:border-[#0F4C5C] focus:ring-1 focus:ring-[#0F4C5C] cursor-pointer"
           >
-            {FONT_OPTIONS.map((font) => (
-              <option key={font.id} value={font.id}>
-                {font.label} — {font.note}
-              </option>
-            ))}
+            {customFonts.length > 0 && (
+              <optgroup label="فونت‌های آپلودشده شما">
+                {customFonts.map((font) => (
+                  <option key={font.id} value={font.family}>
+                    {font.label} (دلخواه)
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <optgroup label="فونت‌های آماده">
+              {FONT_OPTIONS.map((font) => (
+                <option key={font.id} value={font.id}>
+                  {font.label} — {font.note}
+                </option>
+              ))}
+            </optgroup>
           </select>
+
+          <p className="mt-1.5 text-[11px] text-slate-400">
+            فرمت‌های مجاز: TTF، OTF، WOFF و WOFF2
+          </p>
+
+          {fontUploadError && (
+            <p className="mt-1.5 text-[11px] text-red-600 leading-relaxed">{fontUploadError}</p>
+          )}
+
+          {customFonts.length > 0 && (
+            <div className="mt-2 pt-2 border-t border-slate-100 space-y-1">
+              {customFonts.map((font) => {
+                const isSelected = style.fontFamily === font.family;
+                return (
+                  <div
+                    key={font.id}
+                    className="flex items-center justify-between gap-2 text-[11px] py-0.5"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onChangeStyle({ fontFamily: font.family })}
+                      className={`truncate text-right cursor-pointer transition-colors ${
+                        isSelected
+                          ? 'text-[#0F4C5C] font-semibold'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {font.label}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onRemoveCustomFont(font.id)}
+                      title={`حذف فونت ${font.label}`}
+                      aria-label={`حذف فونت ${font.label}`}
+                      className="p-0.5 text-slate-400 hover:text-red-600 transition-colors shrink-0 cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Font size slider */}

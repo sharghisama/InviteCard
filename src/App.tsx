@@ -11,6 +11,7 @@ import {
   SAMPLE_TEMPLATES,
 } from './data/presets';
 import {
+  CustomFontEntry,
   ExportFormat,
   ExportProgress,
   ExportQuality,
@@ -49,6 +50,8 @@ export default function App() {
   const [exportResult, setExportResult] = useState<ExportResult | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
   const [fontsReadyTick, setFontsReadyTick] = useState<number>(0);
+  const [customFonts, setCustomFonts] = useState<CustomFontEntry[]>([]);
+  const [fontUploadError, setFontUploadError] = useState<string | null>(null);
 
   const customObjectUrlRef = useRef<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -135,6 +138,66 @@ export default function App() {
 
   const handleChangeStyle = useCallback((patch: Partial<TextStyleConfig>) => {
     setStyle((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const handleUploadFontFiles = useCallback(async (files: FileList) => {
+    setFontUploadError(null);
+    const loadedEntries: CustomFontEntry[] = [];
+    const failedNames: string[] = [];
+
+    for (const file of Array.from(files)) {
+      const extValid = /\.(ttf|otf|woff2?|TTF|OTF|WOFF2?)$/.test(file.name);
+      if (!extValid) {
+        failedNames.push(file.name);
+        continue;
+      }
+      try {
+        const buffer = await file.arrayBuffer();
+        const id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const family = `UploadedFont_${id}`;
+        const label = file.name.replace(/\.[^/.]+$/, '').trim() || 'فونت دلخواه';
+        const fontFace = new FontFace(family, buffer);
+        const loadedFace = await fontFace.load();
+        document.fonts.add(loadedFace);
+        loadedEntries.push({
+          id,
+          family,
+          label,
+          fileName: file.name,
+          fontFace: loadedFace,
+        });
+      } catch {
+        failedNames.push(file.name);
+      }
+    }
+
+    if (loadedEntries.length > 0) {
+      setCustomFonts((prev) => [...loadedEntries, ...prev]);
+      const latestFont = loadedEntries[loadedEntries.length - 1];
+      setStyle((prev) => ({ ...prev, fontFamily: latestFont.family }));
+      await document.fonts.ready;
+      setFontsReadyTick((t) => t + 1);
+    }
+
+    if (failedNames.length > 0) {
+      setFontUploadError(
+        `فایل ${failedNames.join('، ')} قابل بارگذاری نبود. لطفاً فایل فونت معتبر (TTF، OTF یا WOFF2) انتخاب کنید.`
+      );
+    }
+  }, []);
+
+  const handleRemoveCustomFont = useCallback((id: string) => {
+    setCustomFonts((prev) => {
+      const target = prev.find((f) => f.id === id);
+      if (target) {
+        document.fonts.delete(target.fontFace);
+        setStyle((curr) =>
+          curr.fontFamily === target.family ? { ...curr, fontFamily: 'Vazirmatn' } : curr
+        );
+      }
+      return prev.filter((f) => f.id !== id);
+    });
+    setFontsReadyTick((t) => t + 1);
   }, []);
 
   const handleSelectTemplate = useCallback(async (template: SampleTemplate) => {
@@ -294,6 +357,10 @@ export default function App() {
             style={style}
             onChangeStyle={handleChangeStyle}
             onToggleMaxWidthPreview={setShowMaxWidthBox}
+            customFonts={customFonts}
+            onUploadFontFiles={handleUploadFontFiles}
+            onRemoveCustomFont={handleRemoveCustomFont}
+            fontUploadError={fontUploadError}
             exportFormat={exportFormat}
             onChangeExportFormat={setExportFormat}
             exportQuality={exportQuality}

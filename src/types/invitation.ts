@@ -1,10 +1,20 @@
-export type FontFamilyId =
+export type BuiltInFontFamilyId =
   | 'Vazirmatn'
   | 'Gulzar'
   | 'Lalezar'
   | 'Amiri'
   | 'Readex Pro'
   | 'Playfair Display';
+
+export type FontFamilyId = BuiltInFontFamilyId | (string & {});
+
+export interface CustomFontEntry {
+  id: string;
+  family: string;
+  label: string;
+  fileName: string;
+  fontFace: FontFace;
+}
 
 export type TextAlignMode = 'right' | 'center' | 'left';
 export type TextDirectionMode = 'auto' | 'rtl' | 'ltr';
