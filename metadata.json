@@ -1,0 +1,6 @@
+{
+  "name": "دعوت‌نگار — تولید گروهی دعوت‌نامه و PDF سبک",
+  "description": "اپلیکیشن درج گروهی اسامی روی تصویر دعوت‌نامه و تولید خروجی PDF یکپارچه و فوق‌سبک یا فایل‌های جداگانه برای صدها میهمان.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
