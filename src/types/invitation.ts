@@ -1,4 +1,5 @@
 export type BuiltInFontFamilyId =
+  | 'B Nazanin'
   | 'Vazirmatn'
   | 'Gulzar'
   | 'Lalezar'

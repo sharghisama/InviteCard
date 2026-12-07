@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'B Nazanin';
+  src:
+    url('/fonts/BNazanin.woff') format('woff'),
+    url('/fonts/BNazanin.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   :root {
     font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;

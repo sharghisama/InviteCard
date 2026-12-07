@@ -20,6 +20,7 @@ export const SAMPLE_TEMPLATES: SampleTemplate[] = [
 ];
 
 export const FONT_OPTIONS: { id: FontFamilyId; label: string; sample: string; note: string }[] = [
+  { id: 'B Nazanin', label: 'بی نازنین (B Nazanin)', sample: 'نازنین', note: 'کلاسیک و رسمی فارسی' },
   { id: 'Gulzar', label: 'گلزار (نستعلیق)', sample: 'نستعلیق', note: 'مناسب دعوت‌نامه رسمی و عروسی' },
   { id: 'Vazirmatn', label: 'وزیرمتن', sample: 'مدرن', note: 'خوانا، استاندارد و مدرن' },
   { id: 'Amiri', label: 'امیری (نسخ)', sample: 'کلاسیک', note: 'تحریری و اصیل' },
